@@ -311,15 +311,20 @@ function open() {
 }
 
 /*
- * The trade's icon, once the shop is known: on the window every time, on the
- * shortcuts or in Applications once per trade (electron/icon.ts). Never in a
- * demo, a walk or a smoke test, which run on somebody's own machine.
+ * Diwan's own icon, the same blue tile as Mizan's, for every trade
+ * (2026-11-30, Elboumby: one identity for anyone who downloads Diwan). It goes
+ * on the window every time, and once on the shortcuts or in Applications
+ * (electron/icon.ts), which also brings back the Diwan tile on a computer that
+ * an older version had given its trade's icon. Never in a demo, a walk or a
+ * smoke test, which run on somebody's own machine.
  */
+const APP_ICON = "diwan";
+
 function applyTradeIcon() {
   if (DEMO || SMOKE || !database) return;
   const loaded = loadConfiguration(join(dataFolder(), "configuration.json"));
   if (!loaded.ok) return;
-  const pack = loaded.configuration.pack;
+  const pack = APP_ICON;
   wearTradeIcon(mainWindow, pack);
   if (getSetting(open(), "icon_pack") === pack) return;
   void markInstalledIcon(pack).then((changed) => {

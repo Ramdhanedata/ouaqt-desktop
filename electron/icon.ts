@@ -4,15 +4,15 @@ import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 /*
- * The app wears its trade's icon: a croissant for a bakery, a bus for a
- * transport company. There is one installer for every trade, so it installs
- * with the OUAQT tile and changes once it knows which shop it serves, the
- * first time it opens. An update brings the OUAQT tile back with it, and the
- * next opening puts the trade's icon on again.
+ * The app wears Diwan's tile (build/logo/make-icons.sh), whatever the shop's
+ * trade. The installer already carries it, so this only matters for a
+ * computer where an older version put a trade's icon (a croissant, a bus) on
+ * the shortcuts or the app: the next opening puts the Diwan tile back. The
+ * trade icons stay in the resources, unused, so a later choice can bring
+ * them back.
  *
- * The icons are drawn by scripts/make-icons.cjs and travel in the app's
- * resources. Nothing here reaches the network, and nothing here is needed
- * for the shop to work: a system that refuses a change keeps the OUAQT tile.
+ * Nothing here reaches the network, and nothing here is needed for the shop
+ * to work: a system that refuses a change keeps the icon it has.
  */
 
 function iconsFolder(): string {
