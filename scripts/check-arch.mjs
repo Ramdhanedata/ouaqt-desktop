@@ -2,7 +2,7 @@
  * Is every native part of a packaged app built for the same processor as the
  * app itself?
  *
- *   node scripts/check-arch.mjs [release/mac/OUAQT.app ...]
+ *   node scripts/check-arch.mjs [release/mac/Diwan.app ...]
  *
  * With no argument it checks every app electron-builder left in release/.
  *
@@ -79,11 +79,11 @@ function nativeParts(folder) {
 function layoutOf(app) {
   if (app.endsWith(".app")) {
     return {
-      executable: join(app, "Contents", "MacOS", "OUAQT"),
+      executable: join(app, "Contents", "MacOS", "Diwan"),
       unpacked: join(app, "Contents", "Resources", "app.asar.unpacked"),
     };
   }
-  return { executable: join(app, "OUAQT.exe"), unpacked: join(app, "resources", "app.asar.unpacked") };
+  return { executable: join(app, "Diwan.exe"), unpacked: join(app, "resources", "app.asar.unpacked") };
 }
 
 export function checkApp(app) {

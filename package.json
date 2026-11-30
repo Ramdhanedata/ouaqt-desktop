@@ -54,7 +54,7 @@
   },
   "build": {
     "appId": "com.ouaqt.desktop",
-    "productName": "OUAQT",
+    "productName": "Diwan",
     "files": [
       "dist/**",
       "package.json",

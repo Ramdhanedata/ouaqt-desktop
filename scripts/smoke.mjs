@@ -20,9 +20,9 @@ import { join } from "node:path";
 
 /* The packaged app for this machine's processor, where electron-builder leaves it. */
 function packagedApp() {
-  if (process.platform === "win32") return join("release", "win-unpacked", "OUAQT.exe");
+  if (process.platform === "win32") return join("release", "win-unpacked", "Diwan.exe");
   const folder = process.arch === "arm64" ? "mac-arm64" : "mac";
-  return join("release", folder, "OUAQT.app", "Contents", "MacOS", "OUAQT");
+  return join("release", folder, "Diwan.app", "Contents", "MacOS", "Diwan");
 }
 
 const packaged = process.argv.includes("--packaged");

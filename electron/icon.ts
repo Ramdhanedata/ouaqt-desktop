@@ -50,10 +50,11 @@ export async function markInstalledIcon(pack: string): Promise<boolean> {
     const ico = iconFile(pack, "ico");
     if (!ico) return false;
     const exe = app.getPath("exe").toLowerCase();
-    const shortcuts = [
-      join(app.getPath("desktop"), "OUAQT.lnk"),
-      join(app.getPath("appData"), "Microsoft", "Windows", "Start Menu", "Programs", "OUAQT.lnk"),
-    ];
+    /* Diwan.lnk since the app took its name (2026-11-30); OUAQT.lnk from before, if an old one is left. */
+    const shortcuts = ["Diwan.lnk", "OUAQT.lnk"].flatMap((name) => [
+      join(app.getPath("desktop"), name),
+      join(app.getPath("appData"), "Microsoft", "Windows", "Start Menu", "Programs", name),
+    ]);
     let changed = false;
     for (const shortcut of shortcuts) {
       if (!existsSync(shortcut)) continue;
@@ -70,7 +71,7 @@ export async function markInstalledIcon(pack: string): Promise<boolean> {
 
   if (process.platform === "darwin") {
     const png = iconFile(pack, "png");
-    /* .../OUAQT.app/Contents/MacOS/OUAQT */
+    /* .../Diwan.app/Contents/MacOS/Diwan */
     const bundle = dirname(dirname(dirname(app.getPath("exe"))));
     if (!png || !bundle.endsWith(".app")) return false;
     const script = `ObjC.import("AppKit");

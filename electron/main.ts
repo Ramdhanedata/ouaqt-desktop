@@ -45,6 +45,13 @@ const isDev = Boolean(process.env.OUAQT_DEV_URL);
  * installs sets this.
  */
 if (process.env.OUAQT_DATA_FOLDER) app.setPath("userData", process.env.OUAQT_DATA_FOLDER);
+/*
+ * The app is called Diwan since 2026-11-30, and Electron would name its data
+ * folder after it. Every shop's books stay in the folder they have always
+ * been in, named OUAQT (%APPDATA%\\OUAQT, ~/Library/Application Support/OUAQT),
+ * so an update finds them and a new install uses the same place.
+ */
+else app.setPath("userData", join(app.getPath("appData"), "OUAQT"));
 
 /* A test build says so in its own window. Set at build time. */
 declare const __OUAQT_TEST_BUILD__: boolean;
@@ -340,7 +347,7 @@ function ownPage(url: string): boolean {
 
 function createWindow() {
   const window = new BrowserWindow({
-    title: TEST_BUILD ? "OUAQT, version de test" : "OUAQT",
+    title: TEST_BUILD ? "Diwan, version de test" : "Diwan",
     /* The screens' own ivory, so the window never flashes white while it loads. */
     backgroundColor: "#f0eee6",
     width: 1366,
@@ -895,7 +902,7 @@ function cannotStart(error: unknown): void {
     return;
   }
   dialog.showErrorBox(
-    "OUAQT",
+    "Diwan",
     [
       "Le logiciel n'a pas pu démarrer. Écrivez-nous sur WhatsApp avec une photo de ce message.",
       "",
