@@ -23,6 +23,7 @@ const WORDS = {
     title: "Créez votre boutique",
     lead: "Ces informations apparaissent sur vos reçus. Seuls le nom, le téléphone et le mot de passe sont obligatoires.",
     trade: "Votre activité",
+    changeTrade: "changer",
     name: "Nom du commerce",
     nameArabic: "Nom en arabe",
     address: "Adresse",
@@ -57,6 +58,7 @@ const WORDS = {
     title: "أنشئ محلّك",
     lead: "تظهر هذه المعلومات على وصولاتك. الاسم والهاتف وكلمة المرور فقط إلزامية.",
     trade: "نشاطك",
+    changeTrade: "تغيير",
     name: "اسم المحل",
     nameArabic: "الاسم بالعربية",
     address: "العنوان",
@@ -91,6 +93,7 @@ const WORDS = {
     title: "Create your shop",
     lead: "This appears on your receipts. Only the name, the phone and the password are required.",
     trade: "Your trade",
+    changeTrade: "change",
     name: "Business name",
     nameArabic: "Name in Arabic",
     address: "Address",
@@ -166,6 +169,12 @@ export function CreateShop({ language, onDone, onProblem }: { language: UiLangua
   const rtl = language === "ar";
   const [mode, setMode] = useState<"new" | "existing">("new");
   const [pack, setPack] = useState<string>("shop");
+  /*
+   * "asking" until the website answers, then "known" when the trade was
+   * chosen there (the list is not shown again), or "choose" when it could not
+   * tell, or when the owner wants another trade.
+   */
+  const [trade, setTrade] = useState<"asking" | "known" | "choose">("asking");
   const [name, setName] = useState("");
   const [nameArabic, setNameArabic] = useState("");
   const [address, setAddress] = useState("");
@@ -178,13 +187,19 @@ export function CreateShop({ language, onDone, onProblem }: { language: UiLangua
 
   /* The trade chosen on the website, when it can tell. */
   useEffect(() => {
-    void machine.downloadedTrade().then((chosen) => {
-      if (chosen && (TRADES as readonly string[]).includes(chosen)) setPack(chosen);
-    });
+    void machine.downloadedTrade().then(
+      (chosen) => {
+        if (chosen && (TRADES as readonly string[]).includes(chosen)) {
+          setPack(chosen);
+          setTrade("known");
+        } else setTrade("choose");
+      },
+      () => setTrade("choose")
+    );
   }, []);
 
   const phoneOk = phone.replace(/\D/g, "").length >= 8;
-  const ready = mode === "existing" ? phoneOk && password.length > 0 : name.trim().length > 0 && phoneOk && password.length >= 8;
+  const ready = mode === "new" && trade === "asking" ? false : mode === "existing" ? phoneOk && password.length > 0 : name.trim().length > 0 && phoneOk && password.length >= 8;
 
   async function submit() {
     if (!ready || working) return;
@@ -238,16 +253,26 @@ export function CreateShop({ language, onDone, onProblem }: { language: UiLangua
       {mode === "new" ? (
         <>
           <p className="text-base leading-relaxed text-ink-2">{w.lead}</p>
-          <label>
-            <span className={label}>{w.trade}</span>
-            <select value={pack} onChange={(event) => setPack(event.target.value)} className={input}>
-              {TRADES.map((one) => (
-                <option key={one} value={one}>
-                  {tradeName(one, copy)}
-                </option>
-              ))}
-            </select>
-          </label>
+          {trade === "choose" ? (
+            <label>
+              <span className={label}>{w.trade}</span>
+              <select value={pack} onChange={(event) => setPack(event.target.value)} className={input}>
+                {TRADES.map((one) => (
+                  <option key={one} value={one}>
+                    {tradeName(one, copy)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : trade === "known" ? (
+            /* Chosen on the website: said once, quietly, with a way to change it. */
+            <p className="text-sm text-ink-3">
+              {tradeName(pack, copy)} ·{" "}
+              <button type="button" onClick={() => setTrade("choose")} className="underline underline-offset-2 hover:text-ink">
+                {w.changeTrade}
+              </button>
+            </p>
+          ) : null}
           <label>
             <span className={label}>{w.name}</span>
             <input autoFocus value={name} onChange={(event) => setName(event.target.value)} maxLength={60} className={input} />
