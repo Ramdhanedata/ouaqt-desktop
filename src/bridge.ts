@@ -464,12 +464,17 @@ export type Bridge = {
  */
 const bare = (window as unknown as { ouaqt: Bridge }).ouaqt;
 export const machine: Bridge = bare
-  ? new Proxy(bare, {
-      get(target, key, receiver) {
-        const value = Reflect.get(target, key, receiver);
+  ? /*
+     * The target is an empty object, never the bridge itself: Electron hands
+     * the bridge over frozen, and a proxy over a frozen object must give back
+     * the very same functions, so wrapping them there crashes the window.
+     */
+    new Proxy({} as Bridge, {
+      get(_target, key) {
+        const value = Reflect.get(bare, key);
         if (typeof value !== "function") return value;
         return (...args: unknown[]) => {
-          const result = value.apply(target, args);
+          const result = value.apply(bare, args);
           if (result && typeof (result as Promise<unknown>).then === "function") {
             void (result as Promise<unknown>).then(
               (answer) => {
