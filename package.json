@@ -71,7 +71,24 @@
     ],
     "compression": "maximum",
     "dmg": {
-      "format": "UDBZ"
+      "format": "UDBZ",
+      "title": "Diwan",
+      "contents": [
+        {
+          "x": 150,
+          "y": 190
+        },
+        {
+          "x": 420,
+          "y": 190,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ],
+      "window": {
+        "width": 570,
+        "height": 380
+      }
     },
     "directories": {
       "output": "release",
