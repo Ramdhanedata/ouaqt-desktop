@@ -111,7 +111,7 @@ function packagedApps() {
     const dir = join(release, name);
     if (!statSync(dir).isDirectory()) continue;
     if (name.endsWith("-unpacked")) apps.push(dir);
-    else if (existsSync(join(dir, "OUAQT.app"))) apps.push(join(dir, "OUAQT.app"));
+    else if (existsSync(join(dir, "Diwan.app"))) apps.push(join(dir, "Diwan.app"));
   }
   return apps;
 }
