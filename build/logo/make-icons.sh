@@ -17,3 +17,7 @@ cp icon.png trade-icons/diwan.png
 cp icon.ico trade-icons/diwan.ico
 rm -rf $T
 echo "icons made"
+# The phone app (web/phone): a full square, because the phone cuts its own
+# rounded corners (iPhone) or circle (Android) out of it.
+for s in 180 192 512; do rsvg-convert -w $s -h $s logo/diwan-square.svg -o ../web/phone/public/icons/diwan-$s.png; done
+echo "phone icons made"

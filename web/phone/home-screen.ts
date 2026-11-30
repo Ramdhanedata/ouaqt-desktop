@@ -23,36 +23,36 @@ import { installed } from "./install";
 
 const WORDS = {
   fr: {
-    title: "Ajoutez OUAQT à votre écran d'accueil",
+    title: "Ajoutez Diwan à votre écran d'accueil",
     why: "Sur iPhone, votre logiciel s'ouvre depuis son icône : vos ventes y restent, et l'iPhone compte pour un seul appareil.",
     steps: [
       "Touchez le bouton Partager (le carré avec une flèche), en bas de Safari.",
       "Touchez « Sur l'écran d'accueil », puis « Ajouter ».",
-      "Ouvrez OUAQT depuis son icône : votre commerce s'y ouvre.",
+      "Ouvrez Diwan depuis son icône : votre commerce s'y ouvre.",
     ],
     copied: "Copié",
     notSafari: "Vous ne voyez pas le bouton Partager ? Ouvrez cette page dans Safari.",
     copyLink: "Copier le lien",
   },
   ar: {
-    title: "أضف OUAQT إلى الشاشة الرئيسية",
+    title: "أضف ديوان إلى الشاشة الرئيسية",
     why: "على الآيفون، يفتح برنامجك من أيقونته: تبقى مبيعاتك محفوظة، ويُحتسب الآيفون جهازا واحدا.",
     steps: [
       "اضغط زر المشاركة (المربع مع السهم)، أسفل سفاري.",
       "اضغط «إضافة إلى الشاشة الرئيسية»، ثم «إضافة».",
-      "افتح OUAQT من أيقونته: سيفتح متجرك هناك.",
+      "افتح ديوان من أيقونته: سيفتح متجرك هناك.",
     ],
     copied: "تم النسخ",
     notSafari: "لا ترى زر المشاركة؟ افتح هذه الصفحة في سفاري.",
     copyLink: "نسخ الرابط",
   },
   en: {
-    title: "Add OUAQT to your home screen",
+    title: "Add Diwan to your home screen",
     why: "On an iPhone, your software opens from its icon: your sales stay there, and the iPhone counts as one device.",
     steps: [
       "Tap the Share button (the square with an arrow), at the bottom of Safari.",
       "Tap \"Add to Home Screen\", then \"Add\".",
-      "Open OUAQT from its icon: your business opens there.",
+      "Open Diwan from its icon: your business opens there.",
     ],
     copied: "Copied",
     notSafari: "Can't see the Share button? Open this page in Safari.",

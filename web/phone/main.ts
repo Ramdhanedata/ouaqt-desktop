@@ -421,22 +421,17 @@ function registerPhonePrinting() {
 }
 
 /*
- * The phone's icon and name for this shop. An iPhone reads the title and the
- * apple-touch-icon at the moment "Add to Home Screen" is pressed, and Android
- * reads the manifest when it installs, so once the shop is known the page
- * wears the trade's icon and the shop's own name.
+ * The phone's icon and name: Diwan's, for every shop (2026-11-30, Elboumby),
+ * the same blue tile and name as on a computer. They are fixed in index.html
+ * and the manifests, so this only puts them back on a page that an older
+ * version had dressed in the shop's name and trade icon.
  */
-const PACK_ICONS = ["pharmacy", "bakery", "restaurant", "warehouse", "shop", "hotel", "transport", "wash", "general"];
 function dressForShop() {
-  const shop = configuration();
-  if (!shop) return;
-  const name = (screenLanguage() === "ar" && shop.business.nameArabic) || shop.business.nameLatin;
-  document.title = name;
-  document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute("content", name.slice(0, 30));
-  if (!PACK_ICONS.includes(shop.pack)) return;
-  document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute("href", `./icons/${shop.pack}-180.png`);
-  document.querySelector('link[rel="icon"]')?.setAttribute("href", `./icons/${shop.pack}-192.png`);
-  document.querySelector('link[rel="manifest"]')?.setAttribute("href", `./manifest-${shop.pack}.webmanifest`);
+  document.title = "Diwan";
+  document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute("content", "Diwan");
+  document.querySelector('link[rel="apple-touch-icon"]')?.setAttribute("href", "./icons/diwan-180.png");
+  document.querySelector('link[rel="icon"]')?.setAttribute("href", "./icons/diwan-192.png");
+  document.querySelector('link[rel="manifest"]')?.setAttribute("href", "./manifest.webmanifest");
 }
 
 /*
@@ -450,9 +445,9 @@ function dressForShop() {
  * bar offers it, so a ticket being rung up is never lost to it.
  */
 const UPDATE_WORDS: Record<string, { ready: string; update: string }> = {
-  fr: { ready: "Une nouvelle version d'OUAQT est prête.", update: "Mettre à jour" },
-  ar: { ready: "نسخة جديدة من OUAQT جاهزة.", update: "تحديث" },
-  en: { ready: "A new version of OUAQT is ready.", update: "Update" },
+  fr: { ready: "Une nouvelle version de Diwan est prête.", update: "Mettre à jour" },
+  ar: { ready: "نسخة جديدة من ديوان جاهزة.", update: "تحديث" },
+  en: { ready: "A new version of Diwan is ready.", update: "Update" },
 };
 
 function reloadSaved() {
