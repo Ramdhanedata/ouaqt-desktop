@@ -430,6 +430,20 @@ export type Bridge = {
   activate: (serial: string) => Promise<ActivationResult>;
   /* The first start: open the shop this software was downloaded for, when the website can tell. */
   activateNearby: () => Promise<ActivationResult>;
+  /* The shop made from the first screen (2026-11-30), or the one he already has, then activated. */
+  registerShop: (details: {
+    pack: string;
+    language: UiLanguage;
+    nameLatin: string;
+    nameArabic?: string;
+    address?: string;
+    phone: string;
+    password: string;
+    create: boolean;
+    logo?: { colour: string; mono: string };
+  }) => Promise<ActivationResult>;
+  /* The trade chosen on the website before this download, or null. */
+  downloadedTrade: () => Promise<string | null>;
   onActivated: (handler: (result: ActivationResult) => void) => () => void;
   pendingShop: () => Promise<OtherShopOffer | null>;
   /* Opens the shop waiting; the window reloads on it. A refusal leaves the open shop as it was. */

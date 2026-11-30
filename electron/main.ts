@@ -16,6 +16,7 @@ import { seedCover } from "./demo-seed";
 import { coverPayers } from "@app-ui/config";
 import { applyActivation, applyRefresh } from "./licence/apply";
 import { thisMachine } from "./licence/fingerprint";
+import { downloadedTrade, registerShop, type ShopDetails } from "./licence/register";
 import { activate, apiOrigin, payInfoFrom, refresh, sendScreenshot, type OtherShop, type Proof } from "./licence/network";
 import { claimLinks, onToken } from "./licence/protocol";
 import { licenceState, maySell } from "./licence/state";
@@ -584,6 +585,26 @@ ipcMain.handle("licence:state", async () => {
   if (DEMO) return demoLicence(process.env.OUAQT_DEMO_LICENCE);
   return licenceState(dataFolder(), deviceId);
 });
+
+/*
+ * The shop made from Diwan's first screen (2026-11-30): ouaqt.com makes the
+ * account and the shop and answers with its serial, which is activated here
+ * as if it had been typed. An owner who already has a shop signs in with the
+ * same call (create: false) and gets his own back.
+ */
+ipcMain.handle("licence:register", async (_event, details: ShopDetails) => {
+  if (!details || typeof details.nameLatin !== "string" || typeof details.phone !== "string" || typeof details.password !== "string") {
+    return { ok: false as const, error: "invalid", via: "serial" as const };
+  }
+  const made = await registerShop(details);
+  if (!made.ok) return { ok: false as const, error: made.error, via: "serial" as const };
+  const proof = { serial: made.serial };
+  const result = await runActivation(proof);
+  return (await openOverUnusable(proof, result)) ?? result;
+});
+
+/* The trade chosen on the website before this download, to open the first screen on it. */
+ipcMain.handle("licence:downloadedTrade", () => downloadedTrade(process.platform === "win32" ? "windows" : process.platform === "darwin" ? "mac" : null));
 
 ipcMain.handle("licence:activate", async (_event, serial: string) => {
   if (typeof serial !== "string" || !serial.trim()) {

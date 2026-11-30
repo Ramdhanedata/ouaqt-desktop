@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { CreateShop, createShopTitle } from "./create-shop";
 import { machine, type ActivationResult, type UiLanguage } from "./bridge";
 import { copyFor, type Copy } from "./i18n";
 
@@ -174,8 +175,8 @@ export function Activation({
           ))}
         </div>
 
-        <h1 className="text-3xl font-semibold">{copy.activateTitle}</h1>
-        <p className="mt-3 text-lg leading-relaxed text-ink-2">{phone ? copy.activateBodyPhone : copy.activateBody}</p>
+        {/* Since 2026-11-30 the shop is made here, on first start, no longer on the website. */}
+        <h1 className="text-3xl font-semibold">{createShopTitle(language)}</h1>
 
         {problem ? (
           <div className="mt-6 rounded-lg border-2 border-ink p-4" role="alert">
@@ -197,50 +198,22 @@ export function Activation({
           </div>
         ) : null}
 
+        <CreateShop language={language} onDone={onDone} onProblem={setProblem} />
+
         {phone ? (
           <>
-            <p className="mt-6 text-base text-ink-2" role="status">
-              {copy.activateWaiting}
-            </p>
+            {/* The way in from a link copied in Safari, for a shop made before (or on the website). */}
             <button
               type="button"
               disabled={working}
               onClick={() => void paste()}
-              className="mt-6 min-h-[56px] w-full rounded-lg bg-main text-lg font-semibold text-main-foreground disabled:opacity-30"
+              className="mt-6 min-h-[48px] w-full rounded-lg border-2 border-line-strong text-base font-medium hover:bg-hover disabled:opacity-30"
             >
               {working ? copy.activating : copy.activatePaste}
             </button>
-            <p className="mt-3 text-base leading-relaxed text-ink-2">{pasteNote ?? copy.activatePasteHelp}</p>
+            {pasteNote ? <p className="mt-3 text-base leading-relaxed text-ink-2">{pasteNote}</p> : null}
           </>
-        ) : (
-          <>
-            <button
-              type="button"
-              onClick={() => void machine.openSite(language)}
-              className="mt-8 min-h-[56px] w-full rounded-lg bg-main text-lg font-semibold text-main-foreground"
-            >
-              {copy.activateOpenSite}
-            </button>
-            <p className="mt-4 flex items-center gap-2 text-base text-ink-2" role="status">
-              {working || asking ? copy.activateWaiting : null}
-            </p>
-            {asking ? null : (
-              <button
-                type="button"
-                disabled={working}
-                onClick={() => {
-                  setProblem(null);
-                  void askNow().then((opened) => {
-                    if (!opened) setAsking(true);
-                  });
-                }}
-                className="mt-2 min-h-[48px] w-full rounded-lg border-2 border-line-strong text-base font-medium hover:bg-hover disabled:opacity-30"
-              >
-                {working ? copy.activating : copy.activateRetry}
-              </button>
-            )}
-          </>
-        )}
+        ) : null}
 
         <p className="mt-4 text-base leading-relaxed text-ink-3">{copy.activateNeedsInternet}</p>
       </div>

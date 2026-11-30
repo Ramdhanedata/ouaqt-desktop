@@ -22,6 +22,7 @@ import { loadConfiguration } from "../../electron/config/load";
 import { applyActivation, applyRefresh } from "../../electron/licence/apply";
 import { thisMachine } from "./fingerprint";
 import { activate, apiOrigin, payInfoFrom, refresh, sendScreenshot, type Proof } from "../../electron/licence/network";
+import { downloadedTrade, registerShop, type ShopDetails } from "../../electron/licence/register";
 import { licenceState, maySell } from "../../electron/licence/state";
 import { readDeviceToken } from "../../electron/licence/store";
 
@@ -294,6 +295,23 @@ function registerMain() {
   });
   ipcMain.handle("app:info", () => ({ testBuild: TEST_BUILD, version: VERSION, server: TEST_BUILD ? apiOrigin() : null, phone: true }));
   ipcMain.handle("licence:state", () => licenceState(SHOP_FOLDER, deviceId));
+  /* The shop made from the phone's first screen (2026-11-30), then activated with its serial. */
+  ipcMain.handle("licence:register", async (_event, input) => {
+    const details = input as ShopDetails;
+    if (!details || typeof details.nameLatin !== "string" || typeof details.phone !== "string" || typeof details.password !== "string") {
+      return { ok: false as const, error: "invalid", via: "serial" as const };
+    }
+    const made = await registerShop(details);
+    if (!made.ok) return { ok: false as const, error: made.error, via: "serial" as const };
+    const answer = await runActivation({ serial: made.serial });
+    if (answer.ok) forgetAddressSerial();
+    return answer;
+  });
+  /* On a phone the trade comes in the address the website opened (#pack=...), or from the connection. */
+  ipcMain.handle("licence:downloadedTrade", async () => {
+    const fromAddress = /(?:^|[#&])pack=([a-z]{3,20})/.exec(window.location.hash)?.[1] ?? null;
+    return fromAddress ?? downloadedTrade(null);
+  });
   ipcMain.handle("licence:activate", async (_event, serial) => {
     if (typeof serial !== "string" || !serial.trim()) return { ok: false as const, error: "unknown_serial", via: "serial" as const };
     const answer = await runActivation({ serial: serial.trim() });

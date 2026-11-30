@@ -205,6 +205,8 @@ contextBridge.exposeInMainWorld("ouaqt", {
   licenceState: invoke("licence:state"),
   activate: invoke("licence:activate"),
   activateNearby: invoke("licence:nearby"),
+  registerShop: invoke("licence:register"),
+  downloadedTrade: invoke("licence:downloadedTrade"),
   /* The result of an activation that arrived through the ouaqt:// link. */
   onActivated: (handler: (result: unknown) => void) => {
     const listener = (_event: unknown, result: unknown) => handler(result);
