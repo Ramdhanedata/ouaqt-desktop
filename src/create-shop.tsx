@@ -21,15 +21,15 @@ const TRADES = ["pharmacy", "shop", "restaurant", "bakery", "warehouse", "hotel"
 const WORDS = {
   fr: {
     title: "Créez votre boutique",
-    lead: "Ces informations apparaissent sur vos reçus. Seuls le nom, le téléphone et le mot de passe sont obligatoires.",
+    lead: "Remplissez ce que vous voulez : rien n'est obligatoire. Ce que vous écrivez apparaît sur vos reçus.",
     trade: "Votre activité",
     changeTrade: "changer",
     name: "Nom du commerce",
     nameArabic: "Nom en arabe",
     address: "Adresse",
     phone: "Votre téléphone",
-    phoneHint: "Il sert à vous connecter, et il s'imprime sur vos reçus.",
-    password: "Mot de passe (8 caractères au moins)",
+    phoneHint: "Avec un mot de passe, il vous permet de retrouver votre boutique sur un autre ordinateur. Il s'imprime aussi sur vos reçus.",
+    password: "Mot de passe",
     passwordPlain: "Mot de passe",
     logo: "Logo",
     logoPick: "Choisir une image",
@@ -46,8 +46,8 @@ const WORDS = {
       wrong_password: "Numéro ou mot de passe incorrect.",
       no_shop: "Ce compte n'a pas encore de boutique. Choisissez « Créer une nouvelle boutique ».",
       other_product: "Ce compte est un compte Mizan. Créez une boutique avec un autre numéro, ou ouvrez Mizan.",
-      password_short: "Le mot de passe doit avoir au moins 8 caractères.",
-      invalid: "Vérifiez le nom du commerce, le numéro (8 chiffres au moins) et le mot de passe.",
+      password_short: "Ce mot de passe est trop court.",
+      invalid: "Écrivez le numéro et le mot de passe de votre compte.",
       no_network: "Pas de connexion internet. La création de la boutique en a besoin une seule fois.",
       service_unavailable: "Le service OUAQT ne répond pas. Réessayez dans un moment.",
       slow_down: "Trop d'essais. Attendez quelques minutes.",
@@ -56,15 +56,15 @@ const WORDS = {
   },
   ar: {
     title: "أنشئ محلّك",
-    lead: "تظهر هذه المعلومات على وصولاتك. الاسم والهاتف وكلمة المرور فقط إلزامية.",
+    lead: "املأ ما تريد، لا شيء إلزامي. ما تكتبه يظهر على وصولاتك.",
     trade: "نشاطك",
     changeTrade: "تغيير",
     name: "اسم المحل",
     nameArabic: "الاسم بالعربية",
     address: "العنوان",
     phone: "رقم هاتفك",
-    phoneHint: "يُستعمل لتسجيل الدخول، ويُطبع على وصولاتك.",
-    password: "كلمة المرور (8 أحرف على الأقل)",
+    phoneHint: "مع كلمة مرور، يسمح لك باسترجاع محلّك على حاسوب آخر. ويُطبع أيضًا على وصولاتك.",
+    password: "كلمة المرور",
     passwordPlain: "كلمة المرور",
     logo: "الشعار",
     logoPick: "اختر صورة",
@@ -81,8 +81,8 @@ const WORDS = {
       wrong_password: "الرقم أو كلمة المرور غير صحيحة.",
       no_shop: "هذا الحساب ليس له محل بعد. اختر «إنشاء محل جديد».",
       other_product: "هذا حساب ميزان. أنشئ محلا برقم آخر أو افتح ميزان.",
-      password_short: "يجب أن تحتوي كلمة المرور على 8 أحرف على الأقل.",
-      invalid: "تحقق من اسم المحل والرقم (8 أرقام على الأقل) وكلمة المرور.",
+      password_short: "كلمة المرور هذه قصيرة جدًا.",
+      invalid: "اكتب رقم حسابك وكلمة المرور.",
       no_network: "لا يوجد اتصال بالإنترنت. يحتاجه إنشاء المحل مرة واحدة فقط.",
       service_unavailable: "خدمة OUAQT لا تستجيب. أعد المحاولة بعد قليل.",
       slow_down: "محاولات كثيرة. انتظر بضع دقائق.",
@@ -91,15 +91,15 @@ const WORDS = {
   },
   en: {
     title: "Create your shop",
-    lead: "This appears on your receipts. Only the name, the phone and the password are required.",
+    lead: "Fill in what you like: nothing is required. What you write appears on your receipts.",
     trade: "Your trade",
     changeTrade: "change",
     name: "Business name",
     nameArabic: "Name in Arabic",
     address: "Address",
     phone: "Your phone",
-    phoneHint: "You sign in with it, and it's printed on your receipts.",
-    password: "Password (at least 8 characters)",
+    phoneHint: "With a password, it lets you find your shop again on another computer. It's also printed on your receipts.",
+    password: "Password",
     passwordPlain: "Password",
     logo: "Logo",
     logoPick: "Choose a picture",
@@ -116,8 +116,8 @@ const WORDS = {
       wrong_password: "Wrong number or password.",
       no_shop: "This account has no shop yet. Choose “Create a new shop”.",
       other_product: "This is a Mizan account. Create a shop with another number, or open Mizan.",
-      password_short: "The password needs at least 8 characters.",
-      invalid: "Check the business name, the number (at least 8 digits) and the password.",
+      password_short: "This password is too short.",
+      invalid: "Type your account's number and password.",
       no_network: "No internet connection. Creating the shop needs it just once.",
       service_unavailable: "The OUAQT service isn't answering. Try again in a moment.",
       slow_down: "Too many tries. Wait a few minutes.",
@@ -198,18 +198,27 @@ export function CreateShop({ language, onDone, onProblem }: { language: UiLangua
     );
   }, []);
 
-  const phoneOk = phone.replace(/\D/g, "").length >= 8;
-  const ready = mode === "new" && trade === "asking" ? false : mode === "existing" ? phoneOk && password.length > 0 : name.trim().length > 0 && phoneOk && password.length >= 8;
+  /*
+   * Nothing is required to make a shop (2026-12-01, Adel's decision): the
+   * button is always there, and the website fills what was left empty. Only
+   * signing in to a shop he already has needs his number and password, and
+   * then the screen says so rather than greying the button.
+   */
+  const ready = !(mode === "new" && trade === "asking");
 
   async function submit() {
     if (!ready || working) return;
+    if (mode === "existing" && (phone.replace(/\D/g, "") === "" || password === "")) {
+      setError(w.errors.invalid);
+      return;
+    }
     setWorking(true);
     setError(null);
     onProblem(null);
     const result = await machine.registerShop({
       pack,
       language,
-      nameLatin: mode === "existing" ? name.trim() || "-" : name,
+      nameLatin: mode === "existing" ? name.trim() || "-" : name.trim(),
       nameArabic: nameArabic || undefined,
       address: address || undefined,
       phone,
