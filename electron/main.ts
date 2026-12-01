@@ -361,6 +361,8 @@ function createWindow() {
       preload: join(__dirname, "preload.js"),
       contextIsolation: true,
       nodeIntegration: false,
+      /* The preload is one bundled file that needs only Electron itself, so the screens can run sandboxed, like the print windows. */
+      sandbox: true,
       /* A walk runs in a window without focus; it must still paint. */
       backgroundThrottling: !process.env.OUAQT_WALK,
     },
