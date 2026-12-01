@@ -31,6 +31,7 @@ const WORDS = {
     phoneHint: "Avec un mot de passe, il vous permet de retrouver votre boutique sur un autre ordinateur. Il s'imprime aussi sur vos reçus.",
     password: "Mot de passe",
     passwordPlain: "Mot de passe",
+    passwordHint: "À vous de choisir : 4 chiffres, 8, ou ce que vous voulez.",
     logo: "Logo",
     logoPick: "Choisir une image",
     logoChange: "Changer l'image",
@@ -66,6 +67,7 @@ const WORDS = {
     phoneHint: "مع كلمة مرور، يسمح لك باسترجاع محلّك على حاسوب آخر. ويُطبع أيضًا على وصولاتك.",
     password: "كلمة المرور",
     passwordPlain: "كلمة المرور",
+    passwordHint: "اختر ما تريد: 4 أرقام، أو 8، أو أي كلمة تناسبك.",
     logo: "الشعار",
     logoPick: "اختر صورة",
     logoChange: "غيّر الصورة",
@@ -101,6 +103,7 @@ const WORDS = {
     phoneHint: "With a password, it lets you find your shop again on another computer. It's also printed on your receipts.",
     password: "Password",
     passwordPlain: "Password",
+    passwordHint: "Your choice: 4 digits, 8, or anything you like.",
     logo: "Logo",
     logoPick: "Choose a picture",
     logoChange: "Change the picture",
@@ -307,6 +310,7 @@ export function CreateShop({ language, onDone, onProblem }: { language: UiLangua
       <label>
         <span className={label}>{mode === "new" ? w.password : w.passwordPlain}</span>
         <input dir="ltr" type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === "new" ? "new-password" : "current-password"} className={input} />
+        {mode === "new" ? <span className="mt-1 block text-sm text-ink-3">{w.passwordHint}</span> : null}
       </label>
 
       {mode === "new" ? (
