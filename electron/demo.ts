@@ -113,7 +113,7 @@ function press(window: BrowserWindow, text: string, nth = 0): Promise<boolean> {
   return window.webContents.executeJavaScript(`(() => {
     const wanted = ${JSON.stringify(text)};
     const buttons = [...document.querySelectorAll("button")]
-      .filter((b) => (b.innerText || "").split("\\n")[0].trim() === wanted);
+      .filter((b) => ((b.innerText || "").split("\\n")[0].trim() || (b.getAttribute("aria-label") || "").trim()) === wanted);
     const target = buttons[${nth}];
     if (!target || target.disabled) return false;
     target.click();
@@ -126,7 +126,7 @@ function pressStarting(window: BrowserWindow, text: string): Promise<boolean> {
   return window.webContents.executeJavaScript(`(() => {
     const wanted = ${JSON.stringify(text)};
     const target = [...document.querySelectorAll("button")]
-      .find((b) => (b.innerText || "").split("\\n")[0].trim().startsWith(wanted));
+      .find((b) => ((b.innerText || "").split("\\n")[0].trim() || (b.getAttribute("aria-label") || "").trim()).startsWith(wanted));
     if (!target || target.disabled) return false;
     target.click();
     return true;
@@ -192,7 +192,7 @@ function pressLast(window: BrowserWindow, text: string): Promise<boolean> {
   return window.webContents.executeJavaScript(`(() => {
     const wanted = ${JSON.stringify(text)};
     const scope = document.querySelector("[role=alertdialog]") || document;
-    const buttons = [...scope.querySelectorAll("button")].filter((b) => (b.innerText || "").split("\\n")[0].trim() === wanted);
+    const buttons = [...scope.querySelectorAll("button")].filter((b) => ((b.innerText || "").split("\\n")[0].trim() || (b.getAttribute("aria-label") || "").trim()) === wanted);
     const target = buttons[buttons.length - 1];
     if (!target || target.disabled) return false;
     target.click();
@@ -274,7 +274,7 @@ async function useTheColumns(window: BrowserWindow, database: Database.Database,
   await pause(300);
   /* What he wrote in his own column is found from the list's search box. */
   await window.webContents.executeJavaScript(`(() => {
-    const input = document.querySelector("main input[aria-label]");
+    const input = document.querySelector("main input[aria-label]") || document.querySelector("main label input");
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, "B7");
     input.dispatchEvent(new Event("input", { bubbles: true }));
   })()`);
@@ -427,6 +427,9 @@ async function useTheScreens(window: BrowserWindow, database: Database.Database,
   /* A sale voided, with its reason, from Reports. */
   await press(window, nav.reports);
   await step();
+  /* The period's sales are folded away under their own heading: open them first. */
+  await window.webContents.executeJavaScript(`(() => { const b = [...document.querySelectorAll("main button[aria-expanded=false]")].find((x) => (x.innerText || "").startsWith(${JSON.stringify(screensFor(language).statsAllSales)})); b?.click(); })()`);
+  await step(500);
   await window.webContents.executeJavaScript(`[...document.querySelectorAll("main tbody tr")].pop()?.click()`);
   await step();
   await press(window, nav.voidSale);
@@ -553,6 +556,8 @@ export async function walkTill(
       audit.push(...(await measure(window, "8b-journal")));
       /* A sale's receipt from the list at the bottom, without opening the sale. */
       const words = screensFor(language);
+      await window.webContents.executeJavaScript(`(() => { const b = [...document.querySelectorAll("main button[aria-expanded=false]")].find((x) => (x.innerText || "").startsWith(${JSON.stringify(words.statsAllSales)})); b?.click(); })()`);
+      await pause(500);
       pictures["8c-receipt"] = await press(window, words.receipt);
       await pause(1500);
       await shoot(window, join(out, "8c-receipt.png"));
@@ -616,7 +621,7 @@ export function fixtureFor(root: string): string {
 async function waitFor(window: BrowserWindow, text: string, seconds: number): Promise<boolean> {
   for (let i = 0; i < seconds * 4; i += 1) {
     const found = (await window.webContents.executeJavaScript(`(() =>
-      [...document.querySelectorAll("button")].some((b) => (b.innerText || "").split("\\n")[0].trim() === ${JSON.stringify(text)})
+      [...document.querySelectorAll("button")].some((b) => ((b.innerText || "").split("\\n")[0].trim() || (b.getAttribute("aria-label") || "").trim()) === ${JSON.stringify(text)})
     )()`)) as boolean;
     if (found) return true;
     await pause(250);
@@ -733,7 +738,7 @@ export async function walkTrade(window: BrowserWindow, database: Database.Databa
   const js = <T>(code: string) => window.webContents.executeJavaScript(code) as Promise<T>;
   const count = (sql: string) => (database.prepare(sql).get() as { n: number }).n;
 
-  const sections = await js<string[]>(`[...document.querySelectorAll("nav button")].map((b) => (b.innerText || "").split("\\n")[0].trim()).filter(Boolean)`);
+  const sections = await js<string[]>(`[...document.querySelectorAll("nav button")].map((b) => ((b.innerText || "").split("\\n")[0].trim() || (b.getAttribute("aria-label") || "").trim())).filter(Boolean)`);
   const pictures: string[] = [];
   const audit: string[] = [];
   for (const [index, name] of sections.entries()) {
@@ -760,7 +765,9 @@ export async function walkTrade(window: BrowserWindow, database: Database.Databa
   const pressStartingWithin = (text: string) =>
     js<boolean>(`(() => {
       const scope = document.querySelector("[role=dialog]") || document;
-      const target = [...scope.querySelectorAll("button")].reverse().find((b) => (b.innerText || "").trim().startsWith(${JSON.stringify(text)}) && !b.disabled);
+      /* A payment app is a logo with its name in aria-label, not in its text. */
+      const said = (b) => ((b.innerText || "").trim() || b.getAttribute("aria-label") || "").trim();
+      const target = [...scope.querySelectorAll("button")].reverse().find((b) => said(b).startsWith(${JSON.stringify(text)}) && !b.disabled);
       if (!target) return false;
       target.click();
       return true;
@@ -980,6 +987,27 @@ export async function walkTrade(window: BrowserWindow, database: Database.Databa
       await shoot(window, join(out, "90-sale.png"));
       action = count("select count(*) as n from sales") === before + 1;
       detail = `sales ${before} -> ${count("select count(*) as n from sales")}`;
+      if (pack === "general") {
+        /* An expense in cash larger than the drawer: warned the first time, recorded the second. */
+        const moves = () => count("select count(*) as n from cash_movements where reason = 'expense' and amount = 9900000");
+        await press(window, tt.navExpenses);
+        await pause(800);
+        await js(`(() => {
+          const input = document.querySelector("main input");
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, "99000");
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        })()`);
+        await pause(300);
+        await press(window, t.save);
+        await pause(900);
+        await shoot(window, join(out, "91-expense-warned.png"));
+        const warned = moves() === 0;
+        await press(window, t.save);
+        await pause(900);
+        const recorded = moves() === 1;
+        action = action && warned && recorded;
+        detail += `, expense over the drawer warned ${warned} then recorded ${recorded}`;
+      }
     }
   }
 

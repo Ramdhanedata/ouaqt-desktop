@@ -182,6 +182,7 @@ export function Cash({ configuration, t, tt, readOnly }: { configuration: Config
       {moving ? (
         <MoveDialog
           direction={moving}
+          language={language}
           t={t}
           tt={tt}
           onClose={() => setMoving(null)}
@@ -256,12 +257,14 @@ function Verdict({ session, configuration, t, tt, language }: { session: CashSes
  */
 function MoveDialog({
   direction,
+  language,
   t,
   tt,
   onClose,
   onSaved,
 }: {
   direction: "in" | "out";
+  language: AppLanguage;
   t: ScreensCopy;
   tt: TradesCopy;
   onClose: () => void;
@@ -273,9 +276,20 @@ function MoveDialog({
   const [problem, setProblem] = useState<string | null>(null);
   const minor = amount.trim() ? parseMoney(amount) : null;
   const reason = direction === "in" ? "float_added" : kind;
+  /* Set once the cashier was told the drawer holds less than this: the next press records it anyway. */
+  const [warned, setWarned] = useState<number | null>(null);
 
   async function save() {
     if (!minor) return;
+    if (direction === "out" && warned !== minor) {
+      const drawer = await machine.cashCurrent();
+      const held = drawer.ok && drawer.value ? drawer.value.expected : null;
+      if (held !== null && minor > held) {
+        setWarned(minor);
+        setProblem(fill(tt.cashShort, { amount: money(Math.max(held, 0), language) }));
+        return;
+      }
+    }
     const answer = await machine.cashbookAdd({
       direction,
       amount: minor,

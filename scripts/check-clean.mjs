@@ -38,6 +38,7 @@ const SKIP_DIRS = new Set([
   "out",
   ".vite",
   "vendor", // the website's app-ui, checked in its own repo
+  "graphify-out", // a local code index, git-ignored and never committed
 ]);
 
 /* Binaries are checked by name only: we cannot tokenise a PNG usefully. */

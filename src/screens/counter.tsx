@@ -377,10 +377,12 @@ export function Counter({
               {detail ? <span className="text-base text-ink-3">{clock(detail.order.openedAt)}</span> : null}
             </div>
             {detail ? (
-              <div className="mt-2 flex gap-2 max-md:flex-wrap max-md:[&>*]:min-w-[8rem] max-md:[&>*]:flex-1">
+              <div className="mt-2 flex flex-wrap gap-2 max-md:[&>*]:min-w-[8rem] max-md:[&>*]:flex-1">
                 {credit ? (
                   <Select
                     wide
+                    /* With the service and the table beside it, three lists cut each other's words: the client gets his own line. */
+                    own={services.length > 1 && tables > 0 && detail.order.service === "dine_in"}
                     label={tt.accountLabel}
                     value={account ?? ""}
                     onChange={(value) => void update({ customerId: value || null })}
@@ -441,13 +443,26 @@ export function Counter({
             ) : (
               <ul>
                 {lines.map((line) => (
-                  <li key={line.id} className="border-b border-line px-5 py-3">
+                  <li key={line.id} className="border-b border-line px-5 py-2">
                     <div className="flex items-center justify-between gap-3 max-md:grid max-md:grid-cols-[minmax(0,1fr)_auto] max-md:gap-y-2">
                       <div className="min-w-0">
                         <div className="text-lg font-semibold leading-snug">{nameOf(line)}</div>
-                        <bdi className="text-base text-ink-3">{money(line.unitPrice, language)}</bdi>
+                        <bdi className="whitespace-nowrap text-base text-ink-3">{money(line.unitPrice, language)}</bdi>
                       </div>
                       <div className="flex shrink-0 items-center gap-1 max-md:col-span-2 max-md:row-start-2">
+                        {/* A note is a small pencil beside the quantity until there is one, so each line keeps to one row. */}
+                        {!line.note && noteFor !== line.id ? (
+                          <button
+                            type="button"
+                            aria-label={tt.addNote}
+                            title={tt.addNote}
+                            aria-disabled={readOnly || undefined}
+                            onClick={readOnly ? askToSubscribe : () => setNoteFor(line.id)}
+                            className="me-1 flex h-11 w-11 items-center justify-center rounded-lg text-ink-3 hover:bg-hover hover:text-ink aria-disabled:opacity-40"
+                          >
+                            <icons.pencil size={18} />
+                          </button>
+                        ) : null}
                         <button
                           type="button"
                           aria-label="-1"
@@ -490,17 +505,17 @@ export function Counter({
                         }}
                         className="mt-2 min-h-[44px] w-full rounded-lg border-2 border-line-strong px-3 text-base outline-none focus:border-ink"
                       />
-                    ) : (
+                    ) : line.note ? (
                       <button
                         type="button"
                         aria-disabled={readOnly || undefined}
                         onClick={readOnly ? askToSubscribe : () => setNoteFor(line.id)}
-                        className="mt-1 flex min-h-[44px] items-center gap-2 text-base text-ink-3 hover:text-ink aria-disabled:opacity-40"
+                        className="flex min-h-[44px] items-center gap-2 text-base text-ink-3 hover:text-ink aria-disabled:opacity-40"
                       >
                         <icons.pencil size={16} />
-                        {line.note ? <span className="text-ink-2">{line.note}</span> : tt.addNote}
+                        <span className="text-ink-2">{line.note}</span>
                       </button>
-                    )}
+                    ) : null}
                   </li>
                 ))}
               </ul>
@@ -508,7 +523,7 @@ export function Counter({
           </div>
 
           {/* Paying. */}
-          <div className="shrink-0 border-t-2 border-dashed border-line-strong px-5 py-4">
+          <div className="shrink-0 border-t-2 border-dashed border-line-strong px-5 py-3">
             <div className="flex items-baseline justify-between">
               <span className="text-lg font-semibold">{t.total}</span>
               <bdi className="text-3xl font-bold">{money(total, language)}</bdi>
@@ -588,23 +603,23 @@ export function Counter({
             ) : null}
 
             {kitchenPrinted && detail && detail.order.unsent > 0 ? (
-              <div className="mt-3">
-                <Button
-                  wide
-                  onClick={() =>
-                    void machine.sendToKitchen(detail.order.id, true).then((answer) => {
-                      /* Marked sent either way; when the printer did not answer, the dishes are to be called out. */
-                      if (said(answer) && answer.ok && answer.value.printed && !answer.value.printed.ok) setProblem(tt.kitchenNotPrinted);
-                      refreshOrder();
-                    })
-                  }
-                >
-                  {`${tt.sendKitchen} (${detail.order.unsent})`}
-                </Button>
-              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  void machine.sendToKitchen(detail.order.id, true).then((answer) => {
+                    /* Marked sent either way; when the printer did not answer, the dishes are to be called out. */
+                    if (said(answer) && answer.ok && answer.value.printed && !answer.value.printed.ok) setProblem(tt.kitchenNotPrinted);
+                    refreshOrder();
+                  })
+                }
+                className="mt-2 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border-2 border-line-strong bg-surface px-3 text-base font-semibold hover:bg-hover"
+              >
+                <icons.ticket size={18} />
+                {`${tt.sendKitchen} (${detail.order.unsent})`}
+              </button>
             ) : null}
 
-            <div className="mt-3 flex gap-2">
+            <div className="mt-2 flex gap-2">
               <button
                 type="button"
                 aria-label={tt.cancelOrder}
@@ -716,6 +731,7 @@ function Select({
   onChange,
   options,
   wide,
+  own,
 }: {
   label: string;
   value: string;
@@ -723,9 +739,11 @@ function Select({
   options: { value: string; label: string }[];
   /** The customer's name needs more room than "Sur place". */
   wide?: boolean;
+  /** On a line of its own. */
+  own?: boolean;
 }) {
   return (
-    <label className={`block min-w-0 ${wide ? "flex-[1.5]" : "flex-1"}`} title={label}>
+    <label className={`block min-w-0 ${own ? "basis-full" : wide ? "flex-[1.5]" : "flex-1"}`} title={label}>
       <span className="sr-only">{label}</span>
       <select
         value={value}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Configuration } from "@app-ui/config";
 import { machine, type CashMovement } from "../bridge";
-import type { ScreensCopy } from "../i18n/screens";
+import { fill, type ScreensCopy } from "../i18n/screens";
 import type { TradesCopy } from "../i18n/trades";
 import { periodOf } from "./reports";
 import { Button, Choices, Confirm, Empty, Field, Notice, ScreenHeader, day, money, parseMoney, when, useDataTick } from "../ui";
@@ -37,8 +37,21 @@ export function Expenses({ configuration, t, tt, readOnly }: { configuration: Co
     return all;
   }, {});
 
+  /* Set once he was told the drawer holds less than this: the next press records it anyway. */
+  const [warned, setWarned] = useState<number | null>(null);
+
   async function save() {
     if (!minor) return;
+    if (how === "cash" && warned !== minor) {
+      const drawer = await machine.cashCurrent();
+      const held = drawer.ok && drawer.value ? drawer.value.expected : null;
+      if (held !== null && minor > held) {
+        setWarned(minor);
+        setMessage({ text: fill(tt.cashShort, { amount: money(Math.max(held, 0), configuration.language.app) }), kind: "problem" });
+        return;
+      }
+    }
+    setWarned(null);
     const answer = await machine.cashbookAdd({ direction: "out", amount: minor, payment: how, reason: "expense", category, note });
     if (!answer.ok) {
       setMessage({ text: answer.reason === "read_only" ? t.readOnly : t.notSaved, kind: "problem" });

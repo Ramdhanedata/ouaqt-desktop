@@ -143,15 +143,20 @@ function Journal({ tt, version }: { tt: TradesCopy; version: number }) {
           {lines.map((line) => {
             const { label, tone } = kind(line);
             return (
-              <li key={line.id} className="flex items-center gap-3 border-b border-line py-2 text-base last:border-b-0">
-                <bdi className="w-14 shrink-0 text-ink-3">{clock(line.at)}</bdi>
-                <span className={`shrink-0 rounded-md px-2 py-0.5 font-semibold ${tone}`}>{label}</span>
-                <span className="min-w-0 flex-1 truncate font-semibold">{line.name}</span>
-                <span className="shrink-0 text-end">
-                  <bdi>{Math.abs(line.quantity)}</bdi>
-                  {line.unit ? ` ${line.unit}` : ""}
-                  {line.place ? <span className="block text-ink-3">{line.place}</span> : null}
-                </span>
+              /* The article's name on its own line: in a narrow column, cut to "Carton d'…" it says nothing. */
+              <li key={line.id} className="border-b border-line py-2 text-base last:border-b-0">
+                <div className="flex items-center gap-3">
+                  <bdi className="w-14 shrink-0 text-ink-3">{clock(line.at)}</bdi>
+                  <span className={`shrink-0 rounded-md px-2 py-0.5 font-semibold ${tone}`}>{label}</span>
+                  <span className="ms-auto shrink-0 font-semibold">
+                    <bdi>{Math.abs(line.quantity)}</bdi>
+                    {line.unit ? ` ${line.unit}` : ""}
+                  </span>
+                </div>
+                <div className="mt-1 break-words font-semibold">
+                  {line.name}
+                  {line.place ? <span className="ms-2 font-normal text-ink-3">· {line.place}</span> : null}
+                </div>
               </li>
             );
           })}

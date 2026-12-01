@@ -198,6 +198,32 @@ is installed from step 4 the same way.
 The nine phases below are still the checklist of what each pack owes. The
 table above is the order they are done in.
 
+### A pass over the nine trades (2026-12-01)
+
+Every check was green before this pass (types, 133 tests, 335 database
+checks, sync), but the walks had fallen behind the screens: they looked for
+"Bankily" as text when the app picker shows logos, for the stock search by
+an attribute it no longer has, and for the sale list in Statistiques, which
+is now folded away. The walks now read a button's accessible name too and
+open the fold. All nine trades walk again in French and Arabic.
+
+Fixed in the screens:
+
+- **Restaurant, the order panel.** The customer, service and table lists cut
+  each other's words ("Client de passag", "Sans tabl"): with all three
+  shown, the customer gets his own line. A line's note is a pencil beside
+  the quantity until it has one, so each line keeps to one row. The kitchen
+  button is slimmer and the unit price no longer wraps.
+- **Warehouse, today's movements.** Article names were cut to "Carton d'…";
+  the name now has its own line.
+- **Cash out of the drawer.** An expense in cash (Dépenses, or Caisse,
+  Sortir de l'argent) larger than the drawer holds took it below zero
+  without a word. It now says how much is in the drawer and records only on
+  a second press. Walked in the general trade.
+
+`graphify-out/`, the local code index, is git-ignored and skipped by
+`check:clean`.
+
 ## The nine phases
 
 | Phase | State |
