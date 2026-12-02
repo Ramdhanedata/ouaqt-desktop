@@ -211,10 +211,10 @@ function demoLicence(pretend: string | undefined) {
     clockWrong: false,
     canSell: !ended,
     daysLeft: ended || status === "renewal_due" ? 0 : left,
-    startsAt: new Date(endsAt.getTime() - (paid ? 365 : 30) * day).toISOString(), // not-a-rule: invented dates for a picture
+    startsAt: new Date(endsAt.getTime() - (paid ? 365 : 3) * day).toISOString(), // not-a-rule: invented dates for a picture, a 3-day trial as the website gives (2026-12-02)
     endsAt: endsAt.toISOString(),
     graceUntil: paid ? new Date(endsAt.getTime() + 30 * day).toISOString() : null, // not-a-rule: the grace setting's usual value
-    trialSummaryDays: 5,
+    trialSummaryDays: 1, // not-a-rule: the website's setting since 2026-12-02
   };
 }
 
@@ -361,6 +361,8 @@ function createWindow() {
       preload: join(__dirname, "preload.js"),
       contextIsolation: true,
       nodeIntegration: false,
+      /* The preload is one bundled file that needs only Electron itself, so the screens can run sandboxed, like the print windows. */
+      sandbox: true,
       /* A walk runs in a window without focus; it must still paint. */
       backgroundThrottling: !process.env.OUAQT_WALK,
     },
