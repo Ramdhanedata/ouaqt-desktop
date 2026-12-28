@@ -62,6 +62,11 @@ export function App() {
    * owner's own shop opens with nothing to type. Asked once per opening.
    */
   const [nearby, setNearby] = useState<"idle" | "asking" | "done">("idle");
+  /*
+   * No shop found here: the computer makes its own on first start, with
+   * nothing typed (2026-12-28). Only a failure shows the sign-in screen.
+   */
+  const [madeShop, setMadeShop] = useState<"idle" | "making" | "made" | "failed">("idle");
   /* Another shop than the open one, waiting for the owner's answer. */
   const [otherShop, setOtherShop] = useState<OtherShopOffer | null>(null);
   useEffect(() => {
@@ -237,6 +242,34 @@ export function App() {
     });
   }, [licence, nearby, reload]);
 
+  /*
+   * Nothing to open and the language chosen: the shop is made here, with the
+   * trade the website offered (or general), and the trial starts as before.
+   * The website fills whatever is left empty, as it always has.
+   */
+  useEffect(() => {
+    if (licence?.kind !== "none" || nearby !== "done" || linkFailure || madeShop !== "idle" || !prefs?.language) return;
+    setMadeShop("making");
+    void machine.downloadedTrade().then(async (trade) => {
+      const made = await machine.registerShop({
+        pack: trade ?? "general",
+        language: prefs.language ?? "fr",
+        nameLatin: "",
+        phone: "",
+        password: "",
+        create: true,
+      });
+      if (made.ok) {
+        setMadeShop("made");
+        void machine.readPreferences().then(setPrefs);
+        reload();
+      } else {
+        setMadeShop("failed");
+        setLinkFailure(made);
+      }
+    });
+  }, [licence, nearby, linkFailure, madeShop, prefs, reload]);
+
   /* The whole document turns, not only the screen: rule 13. */
   useEffect(() => {
     document.documentElement.lang = language;
@@ -279,6 +312,8 @@ export function App() {
 
   /* No licence on this machine: the screen that waits for his shop, and nothing else. */
   if (licence.kind === "none") {
+    /* The shop is being made here, with nothing to type: a moment, not a screen to fill in. */
+    if (madeShop !== "failed" && !linkFailure) return <Starting label={copy.opening} />;
     return (
       <Frame top={test}>
         <Activation
