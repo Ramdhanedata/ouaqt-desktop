@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Configuration } from "@app-ui/index";
-import { Activation, messageFor } from "./activation";
+import { messageFor } from "./activation";
 import { OtherShopQuestion } from "./other-shop";
 import {
   machine,
@@ -314,15 +314,25 @@ export function App() {
   if (licence.kind === "none") {
     /* The shop is being made here, with nothing to type: a moment, not a screen to fill in. */
     if (madeShop !== "failed" && !linkFailure) return <Starting label={copy.opening} />;
+    /* No account form, ever: a plain sentence and one button to try again. */
+    const problem = linkFailure ? messageFor(linkFailure, copy) : copy.errorGeneric;
     return (
       <Frame top={test}>
-        <Activation
-          failure={linkFailure}
-          language={language}
-          phone={info?.phone === true}
-          onLanguage={(chosen) => choose({ language: chosen })}
-          onDone={() => { setLinkFailure(null); void machine.readPreferences().then(setPrefs); reload(); }}
-        />
+        <div className="flex h-full items-center justify-center bg-background p-8 text-ink">
+          <div className="w-full max-w-md text-center">
+            <p className="text-lg leading-relaxed">{problem}</p>
+            <button
+              type="button"
+              onClick={() => {
+                setLinkFailure(null);
+                setMadeShop("idle");
+              }}
+              className="mt-6 min-h-[52px] w-full rounded-lg bg-main text-lg font-semibold text-main-foreground"
+            >
+              {copy.activateRetry}
+            </button>
+          </div>
+        </div>
       </Frame>
     );
   }
